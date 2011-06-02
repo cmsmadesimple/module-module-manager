@@ -124,7 +124,8 @@ if( count( $data ) )
     foreach( $data as $row )
       {
 	$onerow = new stdClass();
-	$onerow->name = $row['name'];
+	$onerow->name = $this->CreateLink( $id, 'modulelist', $returnid, $row['name'],
+					   array('name'=>$row['name']));
 	$onerow->version = $row['version'];
 	$onerow->helplink = $this->CreateLink( $id, 'modulehelp', $returnid,
 					       $this->Lang('helptxt'), 
