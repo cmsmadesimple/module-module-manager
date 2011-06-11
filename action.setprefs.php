@@ -72,6 +72,10 @@ if( !isset($gCms) ) exit;
 
   $latestdepends = (isset($params['latestdepends']))?1:0;
   $this->SetPreference('latestdepends',$latestdepends);
+
+  $disable_caching = (isset($params['disable_caching']))?1:0;
+  $this->SetPreference('disable_caching',$disable_caching);
+
   $this->SetPreference('module_repository',trim($params['url']));
   $this->Redirect($id,'defaultadmin',$returnid,array('active_tab'=>'prefs',"module_message"=>$this->Lang("preferencessaved")));
 }
