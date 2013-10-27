@@ -16,8 +16,8 @@
 		<tr>
 			<th width="20%">{$nametext}</th>
 			<th>{$vertext}</th>
-			<th>{$sizetext}</th>
-			<th>{$statustext}</th>
+			<th>{$mod->Lang('releasedate')}</th>
+			<th>{$mod->Lang('downloads')}</th>
 			<th>&nbsp;</th>
 			<th>&nbsp;</th>
 			<th>&nbsp;</th>
@@ -28,8 +28,8 @@
 		<tr class="{$entry->rowclass}">
 			<td>{$entry->name}</td>
 			<td>{$entry->version}</td>
-			<td>{$entry->size}</td>
-			<td>{$entry->status}</td>
+			<td>{$entry->date|date_format:'%x'}</td>
+			<td>{$entry->downloads}</td>
 			<td>{$entry->dependslink}</td>
 			<td>{$entry->helplink}</td>
 			<td>{$entry->aboutlink}</td>
