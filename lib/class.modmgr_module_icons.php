@@ -225,6 +225,7 @@ class modmgr_module_icons
             $root.DIRECTORY_SEPARATOR.'icon.png',
             $root.DIRECTORY_SEPARATOR.'icons'.DIRECTORY_SEPARATOR.'icon.png',
             $root.DIRECTORY_SEPARATOR.'assets'.DIRECTORY_SEPARATOR.'icon.png',
+            $root.DIRECTORY_SEPARATOR.'assets'.DIRECTORY_SEPARATOR.'icon.svg',
         );
 
         foreach( $candidates as $path ) {

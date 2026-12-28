@@ -221,11 +221,104 @@ if( strpos($jsRepo, 'javascript:') !== false ) {
     mm_icon_fail('unsafe repository icon URL was accepted');
 }
 
-foreach( array_reverse($cleanup) as $path ) {
+$svgModule = 'SvgOnlyModuleXYZ';
+$svgPath = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$svgModule.DIRECTORY_SEPARATOR.'assets'.DIRECTORY_SEPARATOR.'icon.svg';
+$svgMarkup = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"></svg>';
+mm_icon_stage_file($svgPath, $svgMarkup, $cleanup);
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$svgModule;
+$svgLocal = modmgr_module_icons::local_file($svgModule);
+if( !$svgLocal || str_replace('\\', '/', $svgLocal) !== str_replace('\\', '/', $svgPath) ) {
+    mm_icon_fail('SVG-only module did not resolve assets/icon.svg');
+}
+$svgUrl = modmgr_module_icons::url_for($svgModule, false);
+if( strpos($svgUrl, '/modules/'.$svgModule.'/assets/icon.svg') === false ) {
+    mm_icon_fail('SVG-only module URL did not use assets/icon.svg');
+}
+if( $svgUrl === $default ) {
+    mm_icon_fail('SVG-only module fell back to the bundled ModuleManager icon');
+}
+$svgInstalled = modmgr_module_icons::markup($svgModule);
+if( strpos($svgInstalled, '/modules/'.$svgModule.'/assets/icon.svg') === false ) {
+    mm_icon_fail('Installed markup did not use the SVG-only module icon');
+}
+if( strpos($svgInstalled, 'cdn.cmsmadesimple.org') !== false ) {
+    mm_icon_fail('Installed SVG markup must not request a remote icon');
+}
+
+$modulelist = $root.'/action.modulelist.php';
+if( !is_file($modulelist) ) {
+    $modulelist = $root.'/modules/ModuleManager/action.modulelist.php';
+}
+if( !is_file($modulelist) ) {
+    mm_icon_fail('action.modulelist.php missing for version-row icon test');
+}
+else {
+    $modulelistSrc = file_get_contents($modulelist);
+    if( $modulelistSrc === false || strpos($modulelistSrc, '$onerow->icon = $row[\'icon\'] ?? \'\';') === false ) {
+        mm_icon_fail('version rows do not copy the repository icon onto the template object');
+    }
+}
+
+$versionModule = 'RepoIconOnlyModXYZ';
+$versionRepoIcon = 'https://repo.test/custom.png';
+$versionRow = array(
+    'name' => $versionModule,
+    'icon' => $versionRepoIcon,
+    'version' => '1.0.0',
+);
+$versionObj = new stdClass();
+$versionObj->name = $versionRow['name'];
+$versionObj->icon = $versionRow['icon'] ?? '';
+if( $versionObj->icon !== $versionRepoIcon ) {
+    mm_icon_fail('version-row object did not keep the supplied repository icon');
+}
+$versionResolved = modmgr_module_icons::url_for_repo($versionObj->name, $versionObj->icon);
+if( $versionResolved !== $versionRepoIcon ) {
+    mm_icon_fail('version-row helper did not keep the supplied repository icon');
+}
+$versionHtml = modmgr_module_icons::smarty_function(array(
+    'name' => $versionObj->name,
+    'repo' => $versionObj->icon,
+), null);
+if( strpos($versionHtml, $versionRepoIcon) === false ) {
+    mm_icon_fail('version-row markup did not use the supplied repository icon');
+}
+if( strpos($versionHtml, 'cdn.cmsmadesimple.org/modules/'.$versionModule.'/') !== false ) {
+    mm_icon_fail('version-row markup replaced the supplied repository icon with the CDN path');
+}
+
+$showmoduleTpl = $root.'/templates/showmodule.tpl';
+if( !is_file($showmoduleTpl) ) {
+    $showmoduleTpl = $root.'/modules/ModuleManager/templates/showmodule.tpl';
+}
+if( !is_file($showmoduleTpl) ) {
+    mm_icon_fail('showmodule.tpl missing for version-row icon test');
+}
+else {
+    $showmoduleSrc = file_get_contents($showmoduleTpl);
+    if( $showmoduleSrc === false || strpos($showmoduleSrc, 'repo=$entry->icon') === false ) {
+        mm_icon_fail('version-list template does not pass the repository icon to {module_icon}');
+    }
+}
+
+$cleanupFiles = array();
+$cleanupDirs = array();
+foreach( $cleanup as $path ) {
     if( is_file($path) ) {
-        @unlink($path);
+        $cleanupFiles[] = $path;
     }
     elseif( is_dir($path) ) {
+        $cleanupDirs[] = $path;
+    }
+}
+foreach( $cleanupFiles as $path ) {
+    @unlink($path);
+}
+usort($cleanupDirs, function($a, $b) {
+    return strlen($b) - strlen($a);
+});
+foreach( $cleanupDirs as $path ) {
+    if( is_dir($path) ) {
         @rmdir($path);
     }
 }
