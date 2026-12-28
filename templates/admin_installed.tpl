@@ -67,7 +67,41 @@ $(document).ready(function(){
       $installed_empty.toggle(q.length > 0 && visible === 0);
     }
   }
+  function installed_hash_row(hash) {
+    if( !hash ) return $();
+    if( hash.charAt(0) === '#' ) hash = hash.substring(1);
+    if( !hash || hash.charAt(0) !== '_' ) return $();
+    var el = document.getElementById(hash);
+    if( !el ) return $();
+    var $row = $(el);
+    if( !$row.closest('#installed-modules').length ) return $();
+    return $row;
+  }
+  function reveal_installed_hash_target(hash) {
+    var $row = installed_hash_row(hash || window.location.hash);
+    if( !$row.length ) return false;
+    if( !$row.is(':visible') ) {
+      $('#mm_installed_filter').val('');
+      filter_installed_modules();
+    }
+    if( $row[0] && typeof $row[0].scrollIntoView === 'function' ) {
+      $row[0].scrollIntoView();
+    }
+    return true;
+  }
   $('#mm_installed_filter').on('keyup input search', filter_installed_modules);
+  $('#installed-modules').on('click', 'a[href*="#_"]', function() {
+    var href = this.getAttribute('href') || '';
+    var pos = href.indexOf('#');
+    if( pos === -1 ) return;
+    reveal_installed_hash_target(href.substring(pos));
+  });
+  $(window).on('hashchange', function() {
+    reveal_installed_hash_target(window.location.hash);
+  });
+  if( window.location.hash ) {
+    reveal_installed_hash_target(window.location.hash);
+  }
 });
 </script>
 
