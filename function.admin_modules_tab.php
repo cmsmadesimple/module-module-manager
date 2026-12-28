@@ -162,7 +162,6 @@ if( count( $data ) ) {
 
     $onerow->size = (int)((float) $row['size'] / 1024.0 + 0.5);
     if( isset( $row['description'] ) ) $onerow->description=$row['description'];
-    $onerow->icon = modmgr_module_icons::url_for_repo($row['name'], isset($row['icon']) ? $row['icon'] : '');
     $rowarray[] = $onerow;
   } // for
 

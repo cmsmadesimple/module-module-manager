@@ -7,13 +7,6 @@ if( !$this->CheckPermission('Modify Modules') ) return;
 
 try {
     $allmoduleinfo = ModuleManagerModuleInfo::get_all_module_info($connection_ok);
-    $icons = array();
-    $default_icon = modmgr_module_icons::default_url();
-    foreach( $allmoduleinfo as $name => $info ) {
-        $icons[$name] = modmgr_module_icons::url_for($name, false);
-    }
-    $smarty->assign('module_icons', $icons);
-    $smarty->assign('mm_default_icon', $default_icon);
     uksort($allmoduleinfo,'strnatcasecmp');
     $smarty->assign('module_info',$allmoduleinfo);
 }
