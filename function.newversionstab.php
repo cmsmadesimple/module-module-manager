@@ -23,6 +23,7 @@ if( !empty($newversions) ) {
 		foreach( $row as $key => $val ) {
 			$onerow->$key = $val;
 		}
+		$onerow->rawname = isset($row['name']) ? $row['name'] : '';
 
 		$mod = $this->GetModuleInstance($row['name']);
 		if( !is_object($mod) ) {
@@ -76,7 +77,7 @@ if( !empty($newversions) ) {
 															 $this->Lang('upgrade'),
 															 array('name' => $row['name'],'version' => $row['version'],
 																   'filename' => $row['filename'],'size' => $row['size'],
-																   'active_tab'=>'newversions','reset_prefs' => 1));
+																   '__activetab'=>'newversions','reset_prefs' => 1));
 					}
 				}
 				else {

@@ -57,6 +57,7 @@ class ModuleManager extends CMSModule
     $smarty = cmsms()->GetSmarty();
     $smarty->assign($this->GetName(), $this);
     $smarty->assign('mod', $this);
+    modmgr_module_icons::register_smarty($smarty);
     set_time_limit(9999);
     parent::DoAction( $action, $id, $params, $returnid );
   }

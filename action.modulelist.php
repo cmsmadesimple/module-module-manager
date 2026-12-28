@@ -47,6 +47,7 @@ if( count( $data ) ) {
     $onerow->age = modmgr_utils::get_status($row['date'], $row);
     $onerow->downloads = $row['downloads'];
     $onerow->name = $row['name'];
+    $onerow->icon = $row['icon'] ?? '';
     $onerow->version = $row['version'];
     $onerow->helplink = $this->CreateLink( $id, 'modulehelp', $returnid,
 					   $this->Lang('helptxt'), 
@@ -102,7 +103,8 @@ if( count( $data ) ) {
 					       array('name' => $row['name'],
 						     'version' => $row['version'],
 						     'filename' => $row['filename'],
-						     'size' => $row['size']));
+						     'size' => $row['size'],
+						     '__activetab' => 'modules'));
 	}
 	else {
 	  $onerow->status = $this->Lang('cantdownload');

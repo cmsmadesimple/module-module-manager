@@ -125,7 +125,7 @@ foreach( $data as $row ) {
       $onerow->status = $this->CreateLink( $id, 'installmodule', $returnid,
                          $this->Lang('upgrade'),
                          array('name' => $row['name'],'version' => $row['version'],'filename' => $row['filename'],
-                               'size' => $row['size']));
+                               'size' => $row['size'],'__activetab' => 'modules'));
     }
     else {
       $onerow->status = $this->Lang('cantdownload');
