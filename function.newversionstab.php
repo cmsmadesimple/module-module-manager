@@ -64,6 +64,7 @@ if( !empty($newversions) ) {
 
 				$onerow->size = (int)((float) $row['size'] / 1024.0 + 0.5);
 				if( isset( $row['description'] ) ) $onerow->description=$row['description'];
+				$onerow->icon = modmgr_module_icons::url_for_repo($row['name'], isset($row['icon']) ? $row['icon'] : '');
 				$onerow->txt= $this->Lang('upgrade_available',$row['version'],$mver);
 				$moddir = $moduledir.DIRECTORY_SEPARATOR.$row['name'];
 				if( (($writable && is_dir($moddir) && is_directory_writable( $moddir )) ||
@@ -84,6 +85,9 @@ if( !empty($newversions) ) {
 				}
 		}
 
+		if( empty($onerow->icon) && !empty($row['name']) ) {
+			$onerow->icon = modmgr_module_icons::url_for($row['name'], true);
+		}
 		$results[] = $onerow;
 	}
 }

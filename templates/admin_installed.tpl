@@ -87,7 +87,11 @@ $(document).ready(function(){
     {foreach $module_info as $item}
     {cycle values="row1,row2" assign='rowclass'}
     <tr class="{$rowclass}" id="_{$item.name}">
-      <td>{if $item.system_module}{$system_img}{/if}
+      <td style="white-space:nowrap;vertical-align:middle;">
+           {assign var='mm_icon' value=$mm_default_icon}
+           {if isset($module_icons[$item.name]) && $module_icons[$item.name]}{assign var='mm_icon' value=$module_icons[$item.name]}{/if}
+           <img class="mm-module-icon" src="{$mm_icon|cms_escape}" width="24" height="24" alt="" title="{$item.name|cms_escape}" style="vertical-align:middle;margin-right:4px;" onerror="this.onerror=null;this.src='{$mm_default_icon|escape:'javascript'}';"/>
+           {if $item.system_module}{$system_img}{/if}
            {if $item.e_status == 'newer_available'}{$star_img}{/if}
 	   {if $item.missing_deps || $item.notavailable}{$missingdep_img}{/if}
            {if $item.deprecated}{$deprecated_img}{/if}

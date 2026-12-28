@@ -127,6 +127,7 @@ if( isset($params['submit']) ) {
 
             $obj->size = (int)((float) $row['size'] / 1024.0 + 0.5);
             if( isset( $row['description'] ) )  $obj->description=$row['description'];
+            $obj->icon = modmgr_module_icons::url_for_repo($row['name'], isset($row['icon']) ? $row['icon'] : '');
             $search_data[] = $obj;
         }
         $_SESSION['modmgr_search'] = json_encode($search_data);

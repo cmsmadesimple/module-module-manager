@@ -41,7 +41,9 @@
 {foreach from=$items item=entry}
 		{cycle values="row1,row2" assign='rowclass'}
 			<tr class="{$rowclass}" {if $entry->age=='new'}style="font-weight: bold;"{/if}>
-			<td>{if $entry->age=='new'}{get_module_status_icon status='new'}{/if}</td>
+			<td style="white-space:nowrap;vertical-align:middle;">{if $entry->age=='new'}{get_module_status_icon status='new'}{/if}
+			{if isset($entry->icon) && $entry->icon}<img class="mm-module-icon" src="{$entry->icon|cms_escape}" alt="" width="24" height="24" style="width:24px;height:24px;vertical-align:middle;margin-left:4px;" onerror="this.onerror=null;this.src='{$ModuleManager->GetModuleURLPath()}/images/icon.png';"/>{else}<img class="mm-module-icon" src="{$ModuleManager->GetModuleURLPath()}/images/icon.png" alt="" width="24" height="24" style="width:24px;height:24px;vertical-align:middle;margin-left:4px;"/>{/if}
+			</td>
 			<td><span title="{$entry->description|strip_tags|cms_escape|default:''}">{$entry->name}</span></td>
 			<td>{$entry->version}</td>
 			<td>{if isset($entry->cmsms_tested) && $entry->cmsms_tested}{$entry->cmsms_tested}{/if} {if isset($entry->incompatible) && $entry->incompatible}{$stale_img}{elseif $entry->age=='untested'}{$warn_img}{/if}</td>
