@@ -2,6 +2,13 @@
 /**
  * Resolve Module Manager icon URLs without printing secrets.
  *
+ * Local lookup order:
+ *   folders: images/, assets/, icons/, then the module root
+ *   files in each folder: icon.png, icon.gif, icon.jpg, icon.jpeg,
+ *     icon.webp, icon.svg, icon.ico, icon.avif
+ *   images/Icon.png is accepted after images/icon.png
+ *   names such as jQuery_icon.jpg are ignored
+ *
  * Usage (module repo or CMSMS tree):
  *   php Test/mm_module_icons_resolve.php
  */
@@ -40,6 +47,39 @@ function mm_icon_stage_file($path, $contents, array &$cleanup)
     }
     $cleanup[] = $path;
     $cleanup[] = $dir;
+}
+
+function mm_icon_norm($path)
+{
+    return str_replace('\\', '/', (string)$path);
+}
+
+function mm_icon_module_path($module, $rel)
+{
+    $rel = str_replace('/', DIRECTORY_SEPARATOR, (string)$rel);
+    return CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$module.DIRECTORY_SEPARATOR.$rel;
+}
+
+function mm_icon_assert_resolves($module, $rel, $label)
+{
+    $expected = mm_icon_module_path($module, $rel);
+    $local = modmgr_module_icons::local_file($module);
+    if( !$local || mm_icon_norm($local) !== mm_icon_norm($expected) ) {
+        mm_icon_fail($label.' did not resolve '.$rel);
+        return;
+    }
+    $url = modmgr_module_icons::url_for($module, false);
+    $urlNeedle = '/modules/'.$module.'/'.str_replace('\\', '/', $rel);
+    if( strpos($url, $urlNeedle) === false ) {
+        mm_icon_fail($label.' URL did not use '.$rel);
+    }
+    $html = modmgr_module_icons::markup($module);
+    if( strpos($html, '<img ') !== 0 ) {
+        mm_icon_fail($label.' markup did not emit an image tag');
+    }
+    if( strpos($html, $urlNeedle) === false ) {
+        mm_icon_fail($label.' markup did not use '.$rel);
+    }
 }
 
 // Split module repos keep files at repo root. Icon lookup still uses
@@ -244,6 +284,103 @@ if( strpos($svgInstalled, '/modules/'.$svgModule.'/assets/icon.svg') === false )
 if( strpos($svgInstalled, 'cdn.cmsmadesimple.org') !== false ) {
     mm_icon_fail('Installed SVG markup must not request a remote icon');
 }
+
+$expectedNames = array('icon.png', 'icon.gif', 'icon.jpg', 'icon.jpeg', 'icon.webp', 'icon.svg', 'icon.ico', 'icon.avif');
+$actualNames = modmgr_module_icons::local_icon_names();
+if( $actualNames !== $expectedNames ) {
+    mm_icon_fail('local icon filename order is not png/gif/jpg/jpeg/webp/svg/ico/avif');
+}
+
+$expectedRel = array();
+foreach( array('images', 'assets', 'icons', '') as $folder ) {
+    $prefix = ($folder === '') ? '' : ($folder.'/');
+    foreach( $expectedNames as $filename ) {
+        $expectedRel[] = $prefix.$filename;
+        if( $folder === 'images' && $filename === 'icon.png' ) {
+            $expectedRel[] = 'images/Icon.png';
+        }
+    }
+}
+$actualRel = modmgr_module_icons::local_relative_candidates('OrderDocModXYZ');
+if( $actualRel !== $expectedRel ) {
+    mm_icon_fail('local icon lookup order is not images/, assets/, icons/, then module root');
+}
+if( modmgr_module_icons::local_relative_candidates('../etc') !== array() ) {
+    mm_icon_fail('unsafe module name produced local icon candidates');
+}
+
+$iconBytes = 'mm-icon-test';
+$typeCases = array(
+    array('JpegIconModXYZ', 'images/icon.jpeg'),
+    array('JpgIconModXYZ', 'images/icon.jpg'),
+    array('WebpIconModXYZ', 'images/icon.webp'),
+    array('IcoIconModXYZ', 'images/icon.ico'),
+    array('AvifIconModXYZ', 'images/icon.avif'),
+    array('ImagesSvgModXYZ', 'images/icon.svg'),
+    array('AssetsJpegModXYZ', 'assets/icon.jpeg'),
+    array('AssetsJpgModXYZ', 'assets/icon.jpg'),
+    array('AssetsGifModXYZ', 'assets/icon.gif'),
+    array('AssetsWebpModXYZ', 'assets/icon.webp'),
+    array('AssetsIcoModXYZ', 'assets/icon.ico'),
+    array('AssetsAvifModXYZ', 'assets/icon.avif'),
+    array('IconsPngModXYZ', 'icons/icon.png'),
+    array('IconsJpegModXYZ', 'icons/icon.jpeg'),
+    array('IconsJpgModXYZ', 'icons/icon.jpg'),
+    array('IconsWebpModXYZ', 'icons/icon.webp'),
+    array('IconsIcoModXYZ', 'icons/icon.ico'),
+    array('IconsAvifModXYZ', 'icons/icon.avif'),
+    array('IconsSvgModXYZ', 'icons/icon.svg'),
+    array('RootJpegModXYZ', 'icon.jpeg'),
+    array('RootJpgModXYZ', 'icon.jpg'),
+    array('RootWebpModXYZ', 'icon.webp'),
+    array('RootIcoModXYZ', 'icon.ico'),
+    array('RootAvifModXYZ', 'icon.avif'),
+    array('RootGifModXYZ', 'icon.gif'),
+    array('RootSvgModXYZ', 'icon.svg'),
+);
+foreach( $typeCases as $case ) {
+    $module = $case[0];
+    $rel = $case[1];
+    mm_icon_stage_file(mm_icon_module_path($module, $rel), $iconBytes, $cleanup);
+    $cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$module;
+    mm_icon_assert_resolves($module, $rel, $module);
+}
+
+$arbitrary = 'ArbitraryNameModXYZ';
+mm_icon_stage_file(mm_icon_module_path($arbitrary, 'images/jQuery_icon.jpg'), $iconBytes, $cleanup);
+mm_icon_stage_file(mm_icon_module_path($arbitrary, 'assets/jQuery_icon.jpg'), $iconBytes, $cleanup);
+mm_icon_stage_file(mm_icon_module_path($arbitrary, 'icons/jQuery_icon.jpg'), $iconBytes, $cleanup);
+mm_icon_stage_file(mm_icon_module_path($arbitrary, 'jQuery_icon.jpg'), $iconBytes, $cleanup);
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$arbitrary.DIRECTORY_SEPARATOR.'images';
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$arbitrary.DIRECTORY_SEPARATOR.'assets';
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$arbitrary.DIRECTORY_SEPARATOR.'icons';
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$arbitrary;
+if( modmgr_module_icons::local_file($arbitrary) ) {
+    mm_icon_fail('jQuery_icon.jpg was treated as a module icon');
+}
+if( modmgr_module_icons::url_for($arbitrary, false) !== $default ) {
+    mm_icon_fail('arbitrary icon filename should fall back to the bundled icon');
+}
+
+$orderMod = 'FolderOrderModXYZ';
+mm_icon_stage_file(mm_icon_module_path($orderMod, 'icon.png'), $iconBytes, $cleanup);
+mm_icon_stage_file(mm_icon_module_path($orderMod, 'icons/icon.avif'), $iconBytes, $cleanup);
+mm_icon_stage_file(mm_icon_module_path($orderMod, 'assets/icon.ico'), $iconBytes, $cleanup);
+mm_icon_stage_file(mm_icon_module_path($orderMod, 'images/icon.avif'), $iconBytes, $cleanup);
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$orderMod.DIRECTORY_SEPARATOR.'images';
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$orderMod.DIRECTORY_SEPARATOR.'assets';
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$orderMod.DIRECTORY_SEPARATOR.'icons';
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$orderMod;
+mm_icon_assert_resolves($orderMod, 'images/icon.avif', 'folder order');
+
+$innerMod = 'InnerOrderModXYZ';
+mm_icon_stage_file(mm_icon_module_path($innerMod, 'images/icon.avif'), $iconBytes, $cleanup);
+mm_icon_stage_file(mm_icon_module_path($innerMod, 'images/icon.ico'), $iconBytes, $cleanup);
+mm_icon_stage_file(mm_icon_module_path($innerMod, 'images/icon.jpeg'), $iconBytes, $cleanup);
+mm_icon_stage_file(mm_icon_module_path($innerMod, 'images/icon.jpg'), $iconBytes, $cleanup);
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$innerMod.DIRECTORY_SEPARATOR.'images';
+$cleanup[] = CMS_ROOT_PATH.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$innerMod;
+mm_icon_assert_resolves($innerMod, 'images/icon.jpg', 'inner filename order');
 
 $modulelist = $root.'/action.modulelist.php';
 if( !is_file($modulelist) ) {

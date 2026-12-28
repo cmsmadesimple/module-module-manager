@@ -15,6 +15,7 @@
   <li>Installed, browse, featured, search, upgrades, and version lists show a local module icon when present, otherwise the bundled ModuleManager icon. Forge CDN icons are used only as a secondary source and fall back on error</li>
   <li>Admin lists render icons through one ModuleManager Smarty helper. Local and bundled icon URLs follow the request-aware admin root, and upgrade rows keep local-first icons even when a module fails to load</li>
   <li>Local icon lookup also recognizes assets/icon.svg, and version lists keep a repository icon URL when no local file exists</li>
+  <li>Local icon lookup accepts icon.png, icon.gif, icon.jpg, icon.jpeg, icon.webp, icon.svg, icon.ico, and icon.avif in images/, assets/, icons/, and the module root</li>
   <li>Status icons: incompatible (red), untested (yellow), new (&lt;3 months)</li>
   <li>Added preferences: show_beta, show_incompatible, always fetch fresh data, allowuninstall</li>
   <li>Featured Modules tab as default landing (CDN recent cache, card layout)</li>

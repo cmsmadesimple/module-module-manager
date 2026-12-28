@@ -205,6 +205,60 @@ class modmgr_module_icons
     }
 
     /**
+     * Local icon filenames accepted in each lookup folder.
+     *
+     * Only icon.* basenames are accepted. Arbitrary names such as
+     * jQuery_icon.jpg are ignored. images/Icon.png is kept after
+     * images/icon.png for older modules.
+     *
+     * @return array
+     */
+    public static function local_icon_names()
+    {
+        return array(
+            'icon.png',
+            'icon.gif',
+            'icon.jpg',
+            'icon.jpeg',
+            'icon.webp',
+            'icon.svg',
+            'icon.ico',
+            'icon.avif',
+        );
+    }
+
+    /**
+     * Relative local icon paths in lookup order, or an empty array.
+     *
+     * Folders are checked as images/, assets/, icons/, then the module
+     * root. Each folder uses local_icon_names() order.
+     *
+     * @param string $name
+     * @return array
+     */
+    public static function local_relative_candidates($name)
+    {
+        $safe = self::safe_name($name);
+        if( $safe === '' ) return array();
+
+        $folders = array('images', 'assets', 'icons', '');
+        $names = self::local_icon_names();
+        $rel = array();
+
+        foreach( $folders as $folder ) {
+            $prefix = ($folder === '') ? '' : ($folder.'/');
+            foreach( $names as $filename ) {
+                $rel[] = $prefix.$filename;
+                if( $folder === 'images' && $filename === 'icon.png' ) {
+                    $rel[] = 'images/Icon.png';
+                }
+            }
+        }
+
+        return $rel;
+    }
+
+    /**
      * Local filesystem path of a module icon, or null.
      *
      * @param string $name
@@ -216,19 +270,8 @@ class modmgr_module_icons
         if( $safe === '' ) return null;
 
         $root = rtrim(CMS_ROOT_PATH, '/\\').DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$safe;
-        $candidates = array(
-            $root.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'icon.png',
-            $root.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'icon.gif',
-            $root.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'icon.jpg',
-            $root.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'icon.webp',
-            $root.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'Icon.png',
-            $root.DIRECTORY_SEPARATOR.'icon.png',
-            $root.DIRECTORY_SEPARATOR.'icons'.DIRECTORY_SEPARATOR.'icon.png',
-            $root.DIRECTORY_SEPARATOR.'assets'.DIRECTORY_SEPARATOR.'icon.png',
-            $root.DIRECTORY_SEPARATOR.'assets'.DIRECTORY_SEPARATOR.'icon.svg',
-        );
-
-        foreach( $candidates as $path ) {
+        foreach( self::local_relative_candidates($safe) as $rel ) {
+            $path = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel);
             if( is_file($path) && is_readable($path) ) return $path;
         }
         return null;
