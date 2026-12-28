@@ -75,6 +75,8 @@ $(document).ready(function(){
       <th></th>
       <th>{$ModuleManager->Lang('nametext')}</th>
       <th><span title="{$ModuleManager->Lang('title_moduleversion')}">{$ModuleManager->Lang('vertext')}</span></th>
+      <th><span title="{$ModuleManager->Lang('title_install_date')}">{$ModuleManager->Lang('install_date')}</span></th>
+      <th><span title="{$ModuleManager->Lang('title_last_updated')}">{$ModuleManager->Lang('last_updated')}</span></th>
       <th><span title="{$ModuleManager->Lang('title_modulestatus')}">{$ModuleManager->Lang('status')}</span></th>
       <th><span title="{$ModuleManager->Lang('title_moduleaction')}">{$ModuleManager->Lang('action')}</span></th>
       <th class="pageicon"><span title="{$ModuleManager->Lang('title_moduleactive')}">{$ModuleManager->Lang('active')}</span></th>
@@ -86,7 +88,7 @@ $(document).ready(function(){
   <tbody>
     {foreach $module_info as $item}
     {cycle values="row1,row2" assign='rowclass'}
-    <tr class="{$rowclass}" id="_{$item.name}">
+    <tr class="{$rowclass}" id="_{$item.name}"{if $item.filter_text} data-mm-haystack="{$item.filter_text|cms_escape}"{/if}>
       <td style="white-space:nowrap;vertical-align:middle;">
            {module_icon name=$item.name title=$item.name style="vertical-align:middle;margin-right:4px;"}
            {if $item.system_module}{$system_img}{/if}
@@ -111,7 +113,30 @@ $(document).ready(function(){
             {$item.installed_version}
           {/if}
       </td>
-      <td>{* status column *}
+      <td>
+        {if $item.install_date}
+          {if $item.install_date_src == 'filesystem'}
+            <span title="{$ModuleManager->Lang('title_install_date_filesystem')}">{$item.install_date|cms_date_format}</span>
+          {else}
+            <span title="{$ModuleManager->Lang('title_install_date')}">{$item.install_date|cms_date_format}</span>
+          {/if}
+        {else}
+          <span title="{$ModuleManager->Lang('title_install_date_unknown')}">{$ModuleManager->Lang('unknown')}</span>
+        {/if}
+      </td>
+      <td>
+        {if $item.modified_date}
+          {if $item.modified_date_src == 'filesystem'}
+            <span title="{$ModuleManager->Lang('title_last_updated_filesystem')}">{$item.modified_date|cms_date_format}</span>
+          {else}
+            <span title="{$ModuleManager->Lang('title_last_updated')}">{$item.modified_date|cms_date_format}</span>
+          {/if}
+        {else}
+          <span title="{$ModuleManager->Lang('title_last_updated_unknown')}">{$ModuleManager->Lang('unknown')}</span>
+        {/if}
+      </td>
+      <td>{* status column: cell hover uses rich status_tooltip *}
+        <span class="mm-status-cell"{if $item.status_tooltip} title="{$item.status_tooltip|cms_escape}"{/if}>
           {$ops=[]}
 	  {if $item.notavailable}
 	    {capture assign='op'}<strong title="{$ModuleManager->Lang('title_notavailable')}" style="color: red;">{$ModuleManager->Lang('notavailable')}</strong>{/capture}{$ops[]=$op}
@@ -145,6 +170,7 @@ $(document).ready(function(){
           {/if}
 
           {'<br/>'|implode:$ops}
+        </span>
       </td>
       <td>
         {* action column *}
