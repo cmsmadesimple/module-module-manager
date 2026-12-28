@@ -149,11 +149,7 @@
     <div class="mm-card">
       <div class="mm-card-body">
         <div class="mm-card-icon">
-          {if isset($entry->icon) && $entry->icon}
-            <img src="{$entry->icon}" alt="{$entry->rawname}"/>
-          {else}
-            <img src="{$ModuleManager->GetModuleURLPath()}/images/icon.png" alt="" style="width:48px;height:48px;opacity:0.4;"/>
-          {/if}
+          {module_icon name=$entry->rawname repo=$entry->icon|default:'' alt=$entry->rawname width=64 height=64}
         </div>
         <div class="mm-card-info">
           <h3>

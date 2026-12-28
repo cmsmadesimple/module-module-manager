@@ -23,6 +23,7 @@ if( !empty($newversions) ) {
 		foreach( $row as $key => $val ) {
 			$onerow->$key = $val;
 		}
+		$onerow->rawname = isset($row['name']) ? $row['name'] : '';
 
 		$mod = $this->GetModuleInstance($row['name']);
 		if( !is_object($mod) ) {

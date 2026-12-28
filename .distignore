@@ -65,6 +65,7 @@ moduleinfo.ini
 composer.json
 composer.lock
 build
+Test
 *.tar.gz
 *.zip
 ModuleManager-*.xml
@@ -121,6 +122,8 @@ index.html
 */.idea/*
 */.svn/*
 */build/*
+*/Test
+*/Test/*
 */AGENTS.md
 */AGENTS.local.md
 */CLAUDE.md

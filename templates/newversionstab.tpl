@@ -40,7 +40,7 @@
 	{cycle values="row1,row2" assign='rowclass'}
 	<tr class="{$rowclass}" {if $entry->age=='new'}style="font-weight: bold;"{/if}>
 		<td>{get_module_status_icon status=$entry->age}</td>
-		<td style="text-align:center;"><img src="https://cdn.cmsmadesimple.org/modules/{$entry->rawname}/icon.png" alt="" style="width:24px;height:24px;display:none;" onload="this.style.display='inline'"/></td>
+		<td style="text-align:center;">{module_icon name=$entry->rawname|default:'' repo=$entry->icon|default:''}</td>
 		<td>
 			<span title="{$entry->description|strip_tags|cms_escape}">{$entry->name|default:''}</span>
 			{if $entry->error}<br/><span style="color: red;">{$entry->error}</span>{/if}

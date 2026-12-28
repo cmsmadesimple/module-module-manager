@@ -60,7 +60,7 @@
 	{foreach from=$items item=entry}
 		{cycle values="row1,row2" assign='rowclass'}
 		<tr class="{$rowclass}" {if $entry->age=='new'}style="font-weight: bold;"{/if}>
-			<td style="text-align:center;">{if isset($entry->icon) && $entry->icon}<img src="{$entry->icon}" alt="" style="width:24px;height:24px;"/>{/if}</td>
+			<td style="text-align:center;">{module_icon name=$entry->rawname repo=$entry->icon|default:''}</td>
 			<td><span title="{$entry->description|strip_tags|cms_escape}">{$entry->name}</span> {if $entry->age=='new'}{get_module_status_icon status='new'}{/if}</td>
 			<td>{$entry->version}</td>
 			<td>{if isset($entry->cmsms_tested) && $entry->cmsms_tested}{$entry->cmsms_tested}{/if}</td>
