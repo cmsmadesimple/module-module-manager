@@ -103,7 +103,8 @@ if( count( $data ) ) {
 					       array('name' => $row['name'],
 						     'version' => $row['version'],
 						     'filename' => $row['filename'],
-						     'size' => $row['size']));
+						     'size' => $row['size'],
+						     '__activetab' => 'modules'));
 	}
 	else {
 	  $onerow->status = $this->Lang('cantdownload');
