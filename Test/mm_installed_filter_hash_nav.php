@@ -216,6 +216,29 @@ else {
     mm_nav_ok('hidden fragment targets clear the filter before reveal');
 }
 
+if( strpos($tpl, 'id="importbtn"') === false ) {
+    mm_nav_fail('Import Module control is missing');
+}
+else {
+    mm_nav_ok('Import Module control is present');
+}
+
+if( strpos($tpl, '{module_icon name=$item.name') === false ) {
+    mm_nav_fail('Installed rows no longer render module icons');
+}
+else {
+    mm_nav_ok('Installed rows keep module icons');
+}
+
+if( strpos($tpl, '#mm_installed_pageoptions #importbtn') === false
+    || strpos($tpl, 'display: inline-flex') === false
+    || strpos($tpl, 'align-items: center') === false ) {
+    mm_nav_fail('Import Module icon and label alignment rules are missing');
+}
+else {
+    mm_nav_ok('Import Module icon and label alignment rules are present');
+}
+
 $js = mm_nav_extract_script($tpl);
 $jquery = mm_nav_find_jquery($root);
 $browser = mm_nav_find_browser();

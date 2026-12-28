@@ -119,9 +119,29 @@ $(document).ready(function(){
 </div>
 
 {if isset($module_info)}
-<div class="pageoptions">
+<style>
+#mm_installed_pageoptions #importbtn {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+#mm_installed_pageoptions #importbtn img.systemicon {
+  vertical-align: middle;
+}
+#mm_installed_pageoptions .mm_installed_filter_wrap {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 2em;
+  vertical-align: middle;
+}
+#mm_installed_pageoptions #mm_installed_filter {
+  vertical-align: middle;
+  margin-left: 0.35em;
+}
+</style>
+<div class="pageoptions" id="mm_installed_pageoptions">
   <a id="importbtn">{admin_icon icon='import.gif'} {$ModuleManager->Lang('importxml')}</a>
-  <span style="margin-left:2em;">
+  <span class="mm_installed_filter_wrap">
     <label for="mm_installed_filter">{$ModuleManager->Lang('filter_installed')}:</label>
     <input type="search" id="mm_installed_filter" size="30" value="" autocomplete="off" placeholder="{$ModuleManager->Lang('filter_installed_placeholder')|cms_escape}" title="{$ModuleManager->Lang('title_filter_installed')|cms_escape}"/>
   </span>
