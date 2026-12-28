@@ -48,6 +48,60 @@ $(document).ready(function(){
       }
     });
   });
+
+  var $installed_rows = $('#installed-modules tbody tr');
+  var $installed_empty = $('#mm_installed_filter_empty');
+  function filter_installed_modules() {
+    var q = $.trim($('#mm_installed_filter').val()).toLowerCase();
+    var visible = 0;
+    $installed_rows.each(function(){
+      var $tr = $(this);
+      var $name = $tr.find('td').eq(1);
+      var name = $.trim($name.text()).toLowerCase();
+      var descr = ($name.find('span[title]').attr('title') || '').toLowerCase();
+      var match = !q || name.indexOf(q) !== -1 || descr.indexOf(q) !== -1;
+      $tr.toggle(match);
+      if( match ) visible++;
+    });
+    if( $installed_empty.length ) {
+      $installed_empty.toggle(q.length > 0 && visible === 0);
+    }
+  }
+  function installed_hash_row(hash) {
+    if( !hash ) return $();
+    if( hash.charAt(0) === '#' ) hash = hash.substring(1);
+    if( !hash || hash.charAt(0) !== '_' ) return $();
+    var el = document.getElementById(hash);
+    if( !el ) return $();
+    var $row = $(el);
+    if( !$row.closest('#installed-modules').length ) return $();
+    return $row;
+  }
+  function reveal_installed_hash_target(hash) {
+    var $row = installed_hash_row(hash || window.location.hash);
+    if( !$row.length ) return false;
+    if( !$row.is(':visible') ) {
+      $('#mm_installed_filter').val('');
+      filter_installed_modules();
+    }
+    if( $row[0] && typeof $row[0].scrollIntoView === 'function' ) {
+      $row[0].scrollIntoView();
+    }
+    return true;
+  }
+  $('#mm_installed_filter').on('keyup input search', filter_installed_modules);
+  $('#installed-modules').on('click', 'a[href*="#_"]', function() {
+    var href = this.getAttribute('href') || '';
+    var pos = href.indexOf('#');
+    if( pos === -1 ) return;
+    reveal_installed_hash_target(href.substring(pos));
+  });
+  $(window).on('hashchange', function() {
+    reveal_installed_hash_target(window.location.hash);
+  });
+  if( window.location.hash ) {
+    reveal_installed_hash_target(window.location.hash);
+  }
 });
 </script>
 
@@ -65,9 +119,35 @@ $(document).ready(function(){
 </div>
 
 {if isset($module_info)}
-<div class="pageoptions">
+<style>
+#mm_installed_pageoptions #importbtn {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+#mm_installed_pageoptions #importbtn img.systemicon {
+  vertical-align: middle;
+}
+#mm_installed_pageoptions .mm_installed_filter_wrap {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 2em;
+  vertical-align: middle;
+}
+#mm_installed_pageoptions #mm_installed_filter {
+  vertical-align: middle;
+  margin-left: 0.35em;
+}
+</style>
+<div class="pageoptions" id="mm_installed_pageoptions">
   <a id="importbtn">{admin_icon icon='import.gif'} {$ModuleManager->Lang('importxml')}</a>
+  <span class="mm_installed_filter_wrap">
+    <label for="mm_installed_filter">{$ModuleManager->Lang('filter_installed')}:</label>
+    <input type="search" id="mm_installed_filter" size="30" value="" autocomplete="off" placeholder="{$ModuleManager->Lang('filter_installed_placeholder')|cms_escape}" title="{$ModuleManager->Lang('title_filter_installed')|cms_escape}"/>
+  </span>
 </div>
+
+<p id="mm_installed_filter_empty" class="information" style="display:none;">{$ModuleManager->Lang('info_filter_installed_empty')}</p>
 
 <table class="pagetable" id="installed-modules">
   <thead>
