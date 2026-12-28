@@ -1,4 +1,16 @@
 <ul>
+<li>Version 2.2.2
+<ul>
+  <li>Installed tab: show Installed and Last updated columns from cms_modules dates</li>
+  <li>Soft-add missing nullable install_date / modified_date columns during Module Manager install or upgrade</li>
+  <li>Add each missing date column independently and report schema or backfill failures</li>
+  <li>Backfill legacy NULL rows from module filesystem timestamps during install or upgrade, not while opening Installed</li>
+  <li>Keep recorded cms_modules dates when present; show Unknown only when no usable date exists</li>
+  <li>Tooltip labels dates that were estimated from module files rather than an original install record</li>
+  <li>Richer Status cell hover (title) with active state, version, blockers, and dates</li>
+  <li>Row data-mm-haystack attribute for Installed filter compatibility</li>
+</ul>
+</li>
 <li>Version 2.2.0
 <ul>
   <li>Finalized the ModuleManager release line for CMSMS 2.2.23</li>

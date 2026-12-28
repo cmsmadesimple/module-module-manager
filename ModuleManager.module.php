@@ -14,7 +14,7 @@ class ModuleManager extends CMSModule
 
   function GetName() { return get_class($this); }
   function GetFriendlyName() { return $this->Lang('friendlyname'); }
-  function GetVersion() { return '2.2.0'; }
+  function GetVersion() { return '2.2.2'; }
   function GetHelp() { return $this->Lang('help'); }
   function GetAuthor() { return 'cmsmsfoundation'; }
   function GetAuthorEmail() { return 'foundation@cmsmadesimple.org'; }
@@ -45,11 +45,38 @@ class ModuleManager extends CMSModule
   function Install()
   {
     $this->SetPreference('module_repository',ModuleManager::_dflt_request_url);
+    return $this->_prepare_module_dates();
   }
 
   function Upgrade($oldversion, $newversion)
   {
     $this->SetPreference('module_repository',ModuleManager::_dflt_request_url);
+    return $this->_prepare_module_dates();
+  }
+
+  /**
+   * Add missing date columns and backfill legacy rows during install/upgrade.
+   *
+   * @return string|false Error text on failure, otherwise false
+   */
+  protected function _prepare_module_dates()
+  {
+    try {
+      if( !modmgr_module_dates::ensure_schema() ) {
+        return $this->Lang('error_date_schema');
+      }
+      $result = modmgr_module_dates::backfill_missing_from_filesystem();
+      if( !is_array($result) || empty($result['ok']) ) {
+        $detail = (is_array($result) && !empty($result['error'])) ? $result['error'] : $this->Lang('error_date_backfill');
+        audit('', 'ModuleManager', 'Date backfill failed: '.$detail);
+        return $this->Lang('error_date_backfill');
+      }
+    }
+    catch( \Exception $e ) {
+      audit('', 'ModuleManager', 'Date schema or backfill failed: '.$e->GetMessage());
+      return $this->Lang('error_date_schema');
+    }
+    return FALSE;
   }
 
   function DoAction($action, $id, $params, $returnid=-1)
